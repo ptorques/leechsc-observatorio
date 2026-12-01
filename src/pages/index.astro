@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Chart from '../components/Chart.astro';
+import InstitutionExplorer from '../components/InstitutionExplorer.astro';
 import { scChina } from '../data/scChina';
+import { brChinaScience as sci } from '../data/brChinaScience';
 import { fmt, fmt1 } from '../lib/format';
 
 const { year, tradeYear, kpis, footprint, exportSankey, useSankey } = scChina;
@@ -33,6 +35,12 @@ const destShare = (product: string, dest: string) => {
 const chinaExports = scChina.partnerShare.exports.find((s) => s.name === 'China')!.values;
 const peak = Math.max(...chinaExports);
 const peakYear = scChina.partnerShare.years[chinaExports.indexOf(peak)];
+
+// Ciência em parceria (OpenAlex)
+const sk = sci.kpis;
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
+const OPENALEX =
+  'OpenAlex, trabalhos com ao menos uma instituição de afiliação no Brasil e uma na China e até 100 autores; cálculo do LEECHSC.';
 
 const COMEX = 'Comex Stat (MDIC). Santa Catarina como UF de origem/destino da mercadoria.';
 const IO =
@@ -192,6 +200,47 @@ const IO =
       />
     </section>
 
+    <section class="sec">
+      <h2>Ciência em parceria</h2>
+      <div class="measure">
+        <p>
+          A relação também passa pelos laboratórios. Desde 2000, {fmt.format(sk.total)} trabalhos científicos reuniram
+          pesquisadores de instituições brasileiras e chinesas, {fmt.format(sk.lastYear)} deles só em {sci.lastFull}:{' '}
+          {fmt1.format(sk.growth10y)} vezes o número de dez anos antes. {sk.topFieldShare.name} é a área com mais
+          trabalhos nos últimos cinco anos ({pct(sk.topFieldShare.share)}), e {pct(sk.top10)} de todos estão entre os 10%
+          mais citados da sua área e ano. A parceria mais frequente é a da {sk.topPair.br} com a {sk.topPair.cn}{' '}
+          ({fmt.format(sk.topPair.works)} trabalhos); do lado chinês, {list(sk.topProvinces)} concentram os parceiros.
+        </p>
+        <p>
+          Santa Catarina participa de {fmt.format(sk.scTotal)} desses trabalhos ({pct(sk.scShare)} do total), quase todos
+          por meio da {sk.scInstitutions[0].name} ({fmt.format(sk.scInstitutions[0].value)}). Os parceiros chineses mais
+          frequentes do estado são a {list(sk.scPartners.slice(0, 2).map((x) => x.name))}.
+        </p>
+      </div>
+      <dl class="kpis draft">
+        <div><dt>{fmt.format(sk.total)}</dt><dd>trabalhos em coautoria Brasil–China desde 2000</dd></div>
+        <div><dt>{fmt1.format(sk.growth10y)}×</dt><dd>o número de {sci.lastFull - 10}, em {sci.lastFull}</dd></div>
+        <div><dt>{pct(sk.top10)}</dt><dd>entre os 10% mais citados da sua área e ano</dd></div>
+        <div><dt>{fmt.format(sk.scTotal)}</dt><dd>com uma instituição catarinense</dd></div>
+      </dl>
+      <Chart
+        name="science-fields"
+        data={sci}
+        placeholder={false}
+        source={OPENALEX}
+        caption={`Trabalhos em coautoria Brasil–China por ano e área de pesquisa, ${sci.years[0]}–${sci.years[sci.years.length - 1]}. *${sci.years[sci.years.length - 1]} vai até ${sci.partialThrough.split('-').reverse().join('/')}. A área é a do tópico principal atribuído pelo OpenAlex. Passe o cursor sobre um ano para ver os números.`}
+      >
+        <Fragment slot="controls">
+          <button class="btn" data-control="scope" data-value="brasil" aria-pressed="true">Brasil</button>
+          <button class="btn" data-control="scope" data-value="sc" aria-pressed="false">Santa Catarina</button>
+        </Fragment>
+      </Chart>
+      <InstitutionExplorer
+        source={`${OPENALEX} Localização: OpenAlex, conferida com a malha municipal do IBGE (2024).`}
+        caption={`As ${fmt.format(sk.institutionsBr)} instituições brasileiras com trabalhos em coautoria com a China, 2000–${sci.years[sci.years.length - 1]}; o tamanho do círculo é proporcional à raiz do número de trabalhos. Arraste e use a roda do mouse (ou os botões) para navegar pelo mapa e busque pelo nome na lista. Clique em uma instituição para ver as áreas dos seus trabalhos com a China, comparadas às de todos os trabalhos Brasil–China, e os seus principais parceiros chineses.`}
+      />
+    </section>
+
     <section class="sec method">
       <h2>Nota metodológica</h2>
       <div class="measure">
@@ -212,6 +261,16 @@ const IO =
           dos dados da Alfândega da China por província. A alfândega registra a província da empresa exportadora ou importadora, não a da produção ou do
           consumo: tradings sediadas em Xangai, Pequim ou Guangdong podem responder por fluxos de outras
           regiões. O código está em <code>analysis/sc_china.py</code>.
+        </p>
+        <p>
+          A seção 6 usa o OpenAlex, base aberta de publicações científicas. Um trabalho entra se ao menos um autor tem
+          afiliação a uma instituição no Brasil e outro a uma instituição na China; ficam de fora{' '}
+          {fmt.format(sk.consortia)} trabalhos com mais de 100 autores, quase todos de grandes consórcios (física de
+          partículas, ensaios clínicos), em que basta um brasileiro e um chinês entre centenas. As instituições são as
+          registradas pelo OpenAlex, que trata como instituições próprias unidades como os institutos da USP e os centros
+          da Embrapa. A localização de cada uma vem do OpenAlex e foi conferida com a malha municipal do IBGE;
+          {sk.fixedLocations} pontos em lugar errado foram corrigidos para o município da sede. O código está em <code>analysis/openalex_br_cn.py</code>,
+          <code>analysis/br_china_science.py</code> e <code>analysis/brazil_map.py</code>.
         </p>
       </div>
     </section>

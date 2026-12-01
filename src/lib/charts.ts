@@ -3,6 +3,7 @@
 import * as echarts from 'echarts/core';
 import {
   BarChart,
+  GraphChart,
   LineChart,
   MapChart,
   RadarChart,
@@ -26,6 +27,7 @@ import { SVGRenderer } from 'echarts/renderers';
 
 echarts.use([
   BarChart,
+  GraphChart,
   LineChart,
   MapChart,
   RadarChart,

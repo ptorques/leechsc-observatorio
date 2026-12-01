@@ -3,6 +3,7 @@ import { footprintMap } from './footprintMap';
 import { officialsEvent } from './officialsEvent';
 import { partnerShare } from './partnerShare';
 import { sankey } from './sankey';
+import { scienceFields } from './scienceFields';
 import { sectorRadar } from './sectorRadar';
 import { urbanHistory } from './urbanHistory';
 import type { Builder } from './types';
@@ -15,4 +16,5 @@ export const builders: Record<string, Builder<any>> = {
   'sector-radar': sectorRadar,
   'officials-event': officialsEvent,
   'urban-history': urbanHistory,
+  'science-fields': scienceFields,
 };

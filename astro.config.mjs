@@ -11,5 +11,9 @@ export default defineConfig({
   vite: {
     // ECharts is one shared ~190 kB (gzipped) chunk, loaded only on pages with charts.
     build: { chunkSizeWarningLimit: 800 },
+    // exploratory/ holds gigabytes of raw data (thousands of files) that the site never imports;
+    // watching or scanning it stalls the dev server
+    server: { watch: { ignored: ['**/exploratory/**', '**/analysis/**'] } },
+    optimizeDeps: { entries: ['src/**/*.{astro,ts}'] },
   },
 });
