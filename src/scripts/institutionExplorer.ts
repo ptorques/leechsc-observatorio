@@ -112,15 +112,16 @@ async function init(root: HTMLElement) {
   const matches = (i: number) => !state.query || keys[i].includes(state.query);
 
   // ---- map
-  const size = (n: number) => 4 + 26 * Math.sqrt(n / max);
+  // dot area grows with the works above one: a single work is 5 px, the largest 34 px
+  const size = (n: number) => 5 + 29 * Math.sqrt((n - 1) / (max - 1));
   const buildMap = (t: Tokens) => {
     const sel = state.sel;
     const pointStyle = (i: number) =>
       sel === i
-        ? { color: t.red, opacity: 1, borderColor: t.text, borderWidth: 1.2 }
+        ? { color: t.green, opacity: 1, borderColor: t.text, borderWidth: 1.5 }
         : sel !== undefined || !matches(i)
           ? { color: alpha(t.taupe, 0.35), opacity: 1, borderWidth: 0 }
-          : { color: alpha(t.red, 0.72), opacity: 1, borderColor: t.bg, borderWidth: 0.6 };
+          : { color: alpha(t.green, 0.7), opacity: 1, borderColor: t.bg, borderWidth: 0.6 };
     // biggest first, so the small ones are drawn on top and stay clickable; the selected one last
     const order = rows.map((_, i) => i).filter((i) => i !== sel);
     if (sel !== undefined) order.push(sel);
@@ -186,9 +187,31 @@ async function init(root: HTMLElement) {
     };
   };
   const map = mountChart(mapEl, buildMap);
+  // a click on a dot selects it (or clears it if it was selected); a click anywhere else
+  // on the map clears the selection, unless the mouse moved (a pan, not a click)
+  let onDot = false;
+  let down: [number, number] | undefined;
   map.chart.on('click', (p: Params) => {
-    if (p.seriesType === 'scatter') select(p.data.idx === state.sel ? undefined : p.data.idx);
+    if (p.seriesType !== 'scatter') return;
+    onDot = true;
+    select(p.data.idx === state.sel ? undefined : p.data.idx);
   });
+  const zr = map.chart.getZr();
+  zr.on('mousedown', (e: { offsetX: number; offsetY: number }) => {
+    down = [e.offsetX, e.offsetY];
+  });
+  zr.on('click', (e: { offsetX: number; offsetY: number }) => {
+    const moved = down && Math.hypot(e.offsetX - down[0], e.offsetY - down[1]) > 4;
+    // wait for the dot's own click handler (the two can run in either order), then decide
+    setTimeout(() => {
+      if (!onDot && !moved && state.sel !== undefined) select(undefined);
+      onDot = false;
+    });
+  });
+  // hide the box as soon as the mouse leaves a dot (the states have no tooltip, so it would linger)
+  const hideTip = () => map.chart.dispatchAction({ type: 'hideTip' });
+  map.chart.on('mouseout', hideTip);
+  map.chart.on('globalout', hideTip);
 
   const zoomBy = (k: number) => {
     const g = (map.chart.getOption().geo as { zoom?: number }[])[0];
@@ -403,10 +426,9 @@ async function init(root: HTMLElement) {
     if (i === undefined) return;
 
     const r = rows[i];
-    // center the map on it
+    // zoom in on it, centered (with a projection, ECharts takes the center in projected coordinates)
     const g = (map.chart.getOption().geo as { zoom?: number }[])[0];
-    // with a projection, ECharts takes the center in projected coordinates
-    map.chart.setOption({ geo: { center: albers.project([r.lon, r.lat]), zoom: Math.max(g.zoom ?? 1, 2.5) } });
+    map.chart.setOption({ geo: { center: albers.project([r.lon, r.lat]), zoom: Math.max(g.zoom ?? 1, 6) } });
 
     q('[data-ex-name]').textContent = r.name;
     const shownPartners = r.partners.length;
