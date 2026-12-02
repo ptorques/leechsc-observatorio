@@ -122,7 +122,8 @@ img { max-width: 100%; display: block; }
 
 /* Draft text written for the first version, still to be reviewed by the team:
    a small "provisório" tag after it. Remove the class once a text is final. */
-.draft-text :is(p, h2, .cap, .role)::after,
+/* .final marks finished text inside a draft page: no tag */
+.draft-text :is(p, h2, .cap, .role):not(.final *)::after,
 .draft::after {
   content: 'provisório';
   display: inline-block;

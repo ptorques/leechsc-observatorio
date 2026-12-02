@@ -25,9 +25,9 @@ npm run preview   # serve o build localmente
 ```
 src/
   pages/
-    index.astro          aba "Raison d'être": visualizações que motivam o laboratório
+    index.astro          aba "Observatório": visualizações que motivam o laboratório
     projetos.astro       aba "Projetos": um gráfico + explicação + link por projeto
-    sobre.astro          aba "Sobre nós": apresentação e equipe
+    sobre.astro          aba "Equipe": apresentação e equipe
   content/projects/      um .md por projeto ativo (texto + metadados)
   data/
     sc-china.json        dados reais SC × China (gerado por analysis/sc_china.py; não editar à mão)
@@ -45,14 +45,14 @@ src/
   styles/global.css      tema: tokens de cor, tipografia
 public/team/             fotos da equipe
 analysis/
-  sc_china.py            pipeline de dados da aba "Raison d'être"
+  sc_china.py            pipeline de dados da aba "Observatório"
   china_map.py           simplifica exploratory/cn.json para o mapa
 exploratory/             dados brutos e rascunhos locais (fora do git)
 ```
 
 ## Dados
 
-A aba "Raison d'être" usa dados reais, preparados por `analysis/sc_china.py`:
+A aba "Observatório" usa dados reais, preparados por `analysis/sc_china.py`:
 
 - **Comex Stat (MDIC)**: comércio de SC por capítulo SH e país, 2015–2025 (seções 1 e 2), e por produto NCM em 2024 (seções 3 a 5, o ano dos dados da Alfândega da China). O ano de cada parte fica em `TRADE_YEAR` e `YEAR` no topo do script. O script baixa pela API pública e guarda uma cópia em `exploratory/comex_*.csv` (apague-as para baixar de novo). Na API, Santa Catarina é o código **44**, não o 42 do IBGE (que lá é o Paraná).
 - **Alfândega da China**: comércio de cada província por capítulo SH (`exploratory/Pauta_provincias_China_SH2_2015_2019_2024 (2).xlsx`).

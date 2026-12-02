@@ -15,9 +15,9 @@ export const ui = {
     'site.title': 'Observatório LEECHSC',
     'site.subtitle': 'Universidade Federal de Santa Catarina · Instituto I-Chin',
     'site.description': 'Pesquisa sobre as relações entre Santa Catarina e a China.',
-    'nav.raison': 'Raison d’être',
+    'nav.raison': 'Observatório',
     'nav.projects': 'Projetos',
-    'nav.about': 'Sobre nós',
+    'nav.about': 'Equipe',
     'lang.soon': 'Em breve',
   },
 } as const;

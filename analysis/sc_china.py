@@ -1,5 +1,5 @@
 """
-Santa Catarina × China: dados reais para a aba "Raison d'être".
+Santa Catarina × China: dados reais para a aba "Observatório".
 
 Lê as fontes brutas em exploratory/ (não versionadas) e grava um único JSON
 pequeno em src/data/sc-china.json, que o site importa.

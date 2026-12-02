@@ -1,5 +1,5 @@
 /**
- * Active lab members, shown on the "Sobre nós" page in this order.
+ * Active lab members, shown on the "Equipe" page in this order.
  * Put photos in public/team/ (square, ~400×400 px) and set `photo` to the file
  * name, e.g. 'maria-silva.jpg'. Without a photo, initials are shown instead.
  */
